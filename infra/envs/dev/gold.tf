@@ -121,3 +121,23 @@ resource "google_bigquery_table" "gold_dash_pipeline_status" {
     google_bigquery_table.dq_results,
   ]
 }
+
+resource "google_bigquery_table" "gold_dash_trading_volume" {
+  dataset_id = google_bigquery_dataset.layer["gold"].dataset_id
+
+  table_id = "dash_trading_volume"
+
+  deletion_protection = false
+
+  view {
+    query = file(
+      "${path.module}/../../../sql/gold/views/dash_trading_volume.sql"
+    )
+
+    use_legacy_sql = false
+  }
+
+  depends_on = [
+    google_bigquery_table.gold_ohlcv_1m
+  ]
+}

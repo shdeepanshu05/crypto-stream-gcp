@@ -2,34 +2,64 @@ name: ci
 
 on:
   pull_request:
+
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
-  contents: read          # read the code; nothing else
+  contents: read
 
 jobs:
+
   terraform:
+
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - name: terraform fmt
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform formatting
         run: terraform fmt -check -recursive infra
-      - name: terraform validate
+
+      - name: Terraform validation
         working-directory: infra/envs/dev
         run: |
           terraform init -backend=false -input=false
           terraform validate
 
+
   python:
+
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: ruff (syntax errors and undefined names only)
+
+      - name: Install dependencies
         run: |
-          pip install ruff
+          python -m pip install --upgrade pip
+          python -m pip install -r dataflow/requirements.txt
+          python -m pip install pytest ruff
+
+      - name: Run Ruff checks
+        run: |
           ruff check tools --select E9,F63,F7,F82
+
+      - name: Run Dataflow unit tests
+        env:
+          PYTHONPATH: dataflow
+        run: |
+          python -m pytest dataflow/tests/ -v

@@ -8,7 +8,7 @@
 ## Context
 
 Phase 14 adds a dashboard on top of the Gold layer: pipeline health tiles,
-BTC/ETH price, USD→INR rate and the anomalies table. The tool chosen is
+BTC/ETH price, USD→INR rate, trading volume analytics and the anomalies table. The tool chosen is
 Data Studio (formerly Looker Studio): free, native BigQuery connector,
 no infrastructure to run.
 
@@ -26,8 +26,9 @@ So the 10B-compliant mode is not available on this account type.
 
 ## Decision
 
-The four data sources (`gold.dash_pipeline_status`, `gold.dash_asset_prices`,
-`gold.anomalies`, `gold.ohlcv_1m_inr`) use **owner's credentials**.
+The five data sources (`gold.dash_pipeline_status`, `gold.dash_asset_prices`,
+`gold.dash_trading_volume`, `gold.anomalies`, `gold.ohlcv_1m_inr`)
+use **owner's credentials**.
 
 This is an **approved, documented exception** to Section 10B, limited to the
 dashboard's read path. Everything else is unchanged: ingestion, Dataflow,
@@ -73,7 +74,7 @@ accounts.
 ## Revisit when
 
 - The project moves to a Google Workspace or Cloud Identity organisation:
-  switch all four data sources to service account credentials, using a new
+  switch all five data sources to service account credentials, using a new
   read-only `sa-dashboard` (with `bigquery.dataViewer` on `gold` and
   `bigquery.jobUser` on the project).
 - The dashboard needs to be shared beyond the owner: replace it with a
